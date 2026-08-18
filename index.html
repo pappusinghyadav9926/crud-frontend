@@ -75,6 +75,12 @@ button:hover { background: #00a8cc; }
     <h2>Add New User</h2>
     <input type="text" id="name" placeholder="Enter Name">
     <input type="email" id="email" placeholder="Enter Email">
+    <input type="date" id="dob">
+<select id="gender">
+  <option value="">Gender</option>
+  <option value="MALE">Male</option>
+  <option value="FEMALE">Female</option>
+</select>
     <button onclick="addUser()">Add User</button>
     
     <h2 style="margin-top:30px;">All Users</h2>
@@ -84,6 +90,38 @@ button:hover { background: #00a8cc; }
 <div class="popup" id="popup">User Added Successfully!</div>
 
 <script>
+const API_URL = "https://crudDeployed3-2.onrender.com";
+
+async function addUser() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const dob = document.getElementById("dob").value;
+  const gender = document.getElementById("gender").value;
+
+  if(!name || !email || !dob || !gender) {
+    alert("Saare field bharo");
+    return;
+  }
+
+  await fetch(API_URL + "/person", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({name, email, dob, gender})
+  });
+
+  alert("User Added!"); // ya tera popup wala code
+  getUsers();
+}
+
+async function getUsers() {
+  const res = await fetch(API_URL + "/person");
+  const users = await res.json();
+  document.getElementById("usersList").innerHTML = users.map(u => 
+    `<p>${u.name} - ${u.email}</p>`
+  ).join("");
+}
+
+getUsers(); // page load pe list aa jaye
 const API_URL = "https://crudDeployed3-2.onrender.com";
 
 async function getUsers() {
